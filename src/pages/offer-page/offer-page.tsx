@@ -1,30 +1,36 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { OffersList } from '../../components/offers-list';
 import { ReviewsList } from '../../components/reviews-list/reviews-list';
 import { Map } from '../../components/map/map';
 import { AuthorizationStatus } from '../../types';
 import { HeaderNav } from '../../components/header-nav/header-nav';
-import { useDispatch, useSelector } from 'react-redux';
-import { AppDispatch, RootState } from '../../store';
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import {
+  changeFavoriteOffersAction,
   fetchCommentsAction,
   fetchOfferByIdAction,
   fetchOfferNearbyAction,
 } from '../../store/api-actions';
+import {
+  selectAuthorizationStatus,
+  selectComments,
+  selectCurrentOffer,
+  selectIsOfferNotFound,
+  selectNearbyOffers,
+} from '../../store/selectors';
 
 const OfferPage = () => {
   const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
-  const authorizationStatus = useSelector(
-    (state: RootState) => state.authorizationStatus,
-  );
-  const comments = useSelector((state: RootState) => state.comments);
-  const nearbyOffers = useSelector((state: RootState) => state.nearbyOffers).slice(0, 3);
-  const currentOffer = useSelector((state: RootState) => state.currentOffer);
-  const isOfferNotFound = useSelector((state: RootState) => state.isOfferNotFound);
+  const authorizationStatus = useAppSelector(selectAuthorizationStatus);
+  const comments = useAppSelector(selectComments);
+  const nearbyOffers = useAppSelector(selectNearbyOffers).slice(0, 3);
+  const currentOffer = useAppSelector(selectCurrentOffer);
+  const isOfferNotFound = useAppSelector(selectIsOfferNotFound);
+  const navigate = useNavigate();
 
   const { id } = useParams();
-  const dispatch = useDispatch<AppDispatch>();
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
     if (id) {
@@ -91,7 +97,22 @@ const OfferPage = () => {
               )}
               <div className="offer__name-wrapper">
                 <h1 className="offer__name">{currentOffer.title}</h1>
-                <button className="offer__bookmark-button button" type="button">
+                <button
+                  className={`offer__bookmark-button button ${currentOffer.isFavorite ? 'offer__bookmark-button--active' : ''}`}
+                  type="button"
+                  onClick={() => {
+                    if (authorizationStatus === AuthorizationStatus.Auth) {
+                      dispatch(
+                        changeFavoriteOffersAction({
+                          offerId: currentOffer.id,
+                          status: currentOffer.isFavorite ? 0 : 1,
+                        }),
+                      );
+                    } else {
+                      navigate('/login');
+                    }
+                  }}
+                >
                   <svg className="offer__bookmark-icon" width="31" height="33">
                     <use href="#icon-bookmark"></use>
                   </svg>

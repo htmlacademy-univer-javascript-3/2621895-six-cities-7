@@ -1,19 +1,16 @@
 import { useState, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { OffersList } from '../../components/offers-list';
-import { AuthorizationStatus, Offer } from '../../types';
+import { AuthorizationStatus } from '../../types';
 import { Map } from '../../components/map/map';
 import { CitiesList } from '../../components/cities-list/cities-list';
-import { useDispatch, useSelector } from 'react-redux';
-import { RootState } from '../../store';
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { CITIES } from '../../constants/constants';
 import { cityChangeAction } from '../../store/actions/action';
 import { SortingOptions } from '../../components/sorting-options/sorting-options';
 import { HeaderNav } from '../../components/header-nav/header-nav';
-
-type MainPageProps = {
-  offers: Offer[];
-};
+import { MainEmpty } from '../../components/main-empty/main-empty';
+import { selectCity, selectAuthorizationStatus, selectOffersByCity } from '../../store/selectors';
 
 const OPTIONS = [
   'Popular',
@@ -22,20 +19,16 @@ const OPTIONS = [
   'Top rated first',
 ];
 
-const MainPage = ({ offers }: MainPageProps) => {
-  const dispatch = useDispatch();
-  const activeCity = useSelector((state: RootState) => state.city);
+const MainPage = () => {
+  const dispatch = useAppDispatch();
+  const activeCity = useAppSelector(selectCity);
+  const authorizationStatus = useAppSelector(selectAuthorizationStatus);
+  const filteredOffers = useAppSelector(selectOffersByCity);
 
   const [selectedOfferId, setSelectedOfferId] = useState<string | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [activeFilter, setActiveFilter] = useState('Popular');
-  const authorizationStatus = useSelector(
-    (state: RootState) => state.authorizationStatus,
-  );
-  const filteredOffers = useMemo(
-    () => offers.filter((offer) => offer.city.name === activeCity),
-    [offers, activeCity],
-  );
+
   const city = filteredOffers[0]?.city;
 
   const sortedOffers = useMemo(() => [...filteredOffers].sort((a, b) => {
@@ -93,7 +86,7 @@ const MainPage = ({ offers }: MainPageProps) => {
         </div>
       </header>
 
-      <main className="page__main page__main--index">
+      <main className={`page__main page__main--index${filteredOffers.length === 0 ? ' page__main--index-empty' : ''}`}>
         <h1 className="visually-hidden">Cities</h1>
         <div className="tabs">
           <section className="locations container">
@@ -105,50 +98,54 @@ const MainPage = ({ offers }: MainPageProps) => {
           </section>
         </div>
         <div className="cities">
-          <div className="cities__places-container container">
-            <section className="cities__places places">
-              <h2 className="visually-hidden">Places</h2>
-              <b className="places__found">
-                {filteredOffers.length} places to stay in {activeCity}
-              </b>
-              <form
-                className="places__sorting"
-                action="#"
-                method="get"
-                onClick={() => setIsOpen(!isOpen)}
-              >
-                <span className="places__sorting-caption">Sort by</span>
-                <span className="places__sorting-type" tabIndex={0}>
-                  {activeFilter}
-                  <svg className="places__sorting-arrow" width="7" height="4">
-                    <use href="#icon-arrow-select"></use>
-                  </svg>
-                </span>
-                {isOpen && (
-                  <SortingOptions
-                    options={OPTIONS}
-                    activeFilter={activeFilter}
-                    onFilterChange={handleFilterChange}
+          {filteredOffers.length === 0 ? (
+            <MainEmpty activeCity={activeCity} />
+          ) : (
+            <div className="cities__places-container container">
+              <section className="cities__places places">
+                <h2 className="visually-hidden">Places</h2>
+                <b className="places__found">
+                  {filteredOffers.length} places to stay in {activeCity}
+                </b>
+                <form
+                  className="places__sorting"
+                  action="#"
+                  method="get"
+                  onClick={() => setIsOpen(!isOpen)}
+                >
+                  <span className="places__sorting-caption">Sort by</span>
+                  <span className="places__sorting-type" tabIndex={0}>
+                    {activeFilter}
+                    <svg className="places__sorting-arrow" width="7" height="4">
+                      <use href="#icon-arrow-select"></use>
+                    </svg>
+                  </span>
+                  {isOpen && (
+                    <SortingOptions
+                      options={OPTIONS}
+                      activeFilter={activeFilter}
+                      onFilterChange={handleFilterChange}
+                    />
+                  )}
+                </form>
+                <div className="cities__places-list places__list tabs__content">
+                  <OffersList
+                    offers={sortedOffers}
+                    onCardHover={handleCardHover}
+                  />
+                </div>
+              </section>
+              <div className="cities__right-section">
+                {city && (
+                  <Map
+                    city={city}
+                    offers={filteredOffers}
+                    selectedOfferId={selectedOfferId}
                   />
                 )}
-              </form>
-              <div className="cities__places-list places__list tabs__content">
-                <OffersList
-                  offers={sortedOffers}
-                  onCardHover={handleCardHover}
-                />
               </div>
-            </section>
-            <div className="cities__right-section">
-              {city && (
-                <Map
-                  city={city}
-                  offers={filteredOffers}
-                  selectedOfferId={selectedOfferId}
-                />
-              )}
             </div>
-          </div>
+          )}
         </div>
       </main>
     </div>
