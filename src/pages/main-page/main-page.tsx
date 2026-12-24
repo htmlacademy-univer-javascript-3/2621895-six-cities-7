@@ -1,5 +1,5 @@
-import { useState, useMemo, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useMemo, useCallback, useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { OffersList } from '../../components/offers-list';
 import { AuthorizationStatus } from '../../types';
 import { Map } from '../../components/map/map';
@@ -7,6 +7,7 @@ import { CitiesList } from '../../components/cities-list/cities-list';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { CITIES } from '../../constants/constants';
 import { cityChangeAction } from '../../store/actions/action';
+import { fetchOffersAction } from '../../store/api-actions';
 import { SortingOptions } from '../../components/sorting-options/sorting-options';
 import { HeaderNav } from '../../components/header-nav/header-nav';
 import { MainEmpty } from '../../components/main-empty/main-empty';
@@ -21,6 +22,7 @@ const OPTIONS = [
 
 const MainPage = () => {
   const dispatch = useAppDispatch();
+  const { key: locationKey } = useLocation();
   const activeCity = useAppSelector(selectCity);
   const authorizationStatus = useAppSelector(selectAuthorizationStatus);
   const filteredOffers = useAppSelector(selectOffersByCity);
@@ -43,6 +45,10 @@ const MainPage = () => {
         return 0;
     }
   }), [filteredOffers, activeFilter]);
+
+  useEffect(() => {
+    dispatch(fetchOffersAction());
+  }, [dispatch, locationKey]);
 
   const handleCityChange = useCallback(
     (selectedCity: string) => dispatch(cityChangeAction(selectedCity)),
@@ -105,7 +111,7 @@ const MainPage = () => {
               <section className="cities__places places">
                 <h2 className="visually-hidden">Places</h2>
                 <b className="places__found">
-                  {filteredOffers.length} places to stay in {activeCity}
+                  {filteredOffers.length} {filteredOffers.length === 1 ? 'place' : 'places'} to stay in {activeCity}
                 </b>
                 <form
                   className="places__sorting"
@@ -120,13 +126,12 @@ const MainPage = () => {
                       <use href="#icon-arrow-select"></use>
                     </svg>
                   </span>
-                  {isOpen && (
-                    <SortingOptions
-                      options={OPTIONS}
-                      activeFilter={activeFilter}
-                      onFilterChange={handleFilterChange}
-                    />
-                  )}
+                  <SortingOptions
+                    options={OPTIONS}
+                    activeFilter={activeFilter}
+                    onFilterChange={handleFilterChange}
+                    isOpen={isOpen}
+                  />
                 </form>
                 <div className="cities__places-list places__list tabs__content">
                   <OffersList

@@ -155,14 +155,14 @@ export const CommentSubmissionForm = () => {
           className="form__rating-input visually-hidden"
           name="rating"
           value="1"
-          id="1-star"
+          id="1-stars"
           type="radio"
           checked={formData.rating === '1'}
           onChange={handleChange}
           disabled={isSubmitting}
         />
         <label
-          htmlFor="1-star"
+          htmlFor="1-stars"
           className="reviews__rating-label form__rating-label"
           title="terribly"
         >

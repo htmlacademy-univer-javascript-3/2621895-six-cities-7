@@ -4,7 +4,7 @@ import { store } from './store';
 import { setAuthorizationStatusAction } from './store/actions/action';
 import { getToken } from './services/token';
 
-const BASE_URL = 'https://14.design.htmlacademy.pro/six-cities';
+const BASE_URL = 'https://16.design.htmlacademy.pro/six-cities';
 const TIMEOUT = 5000;
 
 export const createAPI = () => {

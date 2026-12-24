@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { useCallback, useEffect } from 'react';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { OffersList } from '../../components/offers-list';
 import { ReviewsList } from '../../components/reviews-list/reviews-list';
 import { Map } from '../../components/map/map';
@@ -21,7 +21,6 @@ import {
 } from '../../store/selectors';
 
 const OfferPage = () => {
-  const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
   const authorizationStatus = useAppSelector(selectAuthorizationStatus);
   const comments = useAppSelector(selectComments);
   const nearbyOffers = useAppSelector(selectNearbyOffers).slice(0, 3);
@@ -30,7 +29,10 @@ const OfferPage = () => {
   const navigate = useNavigate();
 
   const { id } = useParams();
+  const { key: locationKey } = useLocation();
   const dispatch = useAppDispatch();
+
+  const handleNearbyCardHover = useCallback(() => {}, []);
 
   useEffect(() => {
     if (id) {
@@ -38,7 +40,7 @@ const OfferPage = () => {
       dispatch(fetchOfferNearbyAction(id));
       dispatch(fetchCommentsAction(id));
     }
-  }, [id, dispatch]);
+  }, [id, dispatch, locationKey]);
 
   if (isOfferNotFound) {
     return <Navigate to="/not-found" />;
@@ -183,14 +185,14 @@ const OfferPage = () => {
                   <p className="offer__text">{currentOffer.description}</p>
                 </div>
               </div>
-              <ReviewsList reviews={comments} />
+              <ReviewsList key={locationKey} reviews={comments} />
             </div>
           </div>
           {nearbyOffers[0] && (
             <Map
               city={nearbyOffers[0].city}
               offers={[...nearbyOffers, currentOffer]}
-              selectedOfferId={activeOfferId ?? currentOffer.id}
+              selectedOfferId={currentOffer.id}
               className="offer__map map"
             />
           )}
@@ -203,7 +205,7 @@ const OfferPage = () => {
             <div className="near-places__list places__list">
               <OffersList
                 offers={nearbyOffers}
-                onCardHover={setActiveOfferId}
+                onCardHover={handleNearbyCardHover}
                 variant="near-places"
               />
             </div>
