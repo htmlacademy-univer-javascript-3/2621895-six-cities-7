@@ -60,7 +60,7 @@ describe('MainPage', () => {
 
   it('renders offers count when offers exist for the city', () => {
     renderMainPage([parisOffer], 'Paris');
-    expect(screen.getByText(/1 places to stay in Paris/)).toBeInTheDocument();
+    expect(screen.getByText(/1 place to stay in Paris/)).toBeInTheDocument();
   });
 
   it('renders OffersList when offers exist', () => {
@@ -75,7 +75,7 @@ describe('MainPage', () => {
 
   it('shows SortingOptions when sorting form is clicked', async () => {
     const { container } = renderMainPage([parisOffer], 'Paris');
-    const sortingForm = screen.getByText('Popular').closest('form')!;
+    const sortingForm = container.querySelector('.places__sorting')!;
     await userEvent.click(sortingForm);
     expect(container.querySelector('.places__options')).toBeInTheDocument();
   });
