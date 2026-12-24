@@ -31,7 +31,7 @@ export const Map = ({
   city,
   offers,
   selectedOfferId,
-  className = 'cities__map',
+  className = 'cities__map map',
 }: MapProps) => {
   const mapRef = useRef<HTMLDivElement>(null);
   const map = useMap(mapRef, city.location);

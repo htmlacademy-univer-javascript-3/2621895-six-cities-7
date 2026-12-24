@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { useAppSelector } from './store/hooks';
 import { PrivateRoute } from './components/private-route.tsx/private-route';
 import MainPage from './pages/main-page/main-page';
@@ -32,7 +32,14 @@ export const App = () => {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<MainPage />} />
-        <Route path="/login" element={<LoginPage />} />
+        <Route
+          path="/login"
+          element={
+            authorizationStatus === AuthorizationStatus.Auth
+              ? <Navigate to="/" replace />
+              : <LoginPage />
+          }
+        />
         <Route
           path="/favorites"
           element={
